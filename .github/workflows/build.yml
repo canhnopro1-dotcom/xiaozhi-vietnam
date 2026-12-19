@@ -7,35 +7,8 @@ permissions:
   contents: read
 
 jobs:
-  prepare:
-    name: Select bread-compact-wifi-lcd
-    runs-on: ubuntu-latest
-    outputs:
-      variants: ${{ steps.select.outputs.variants }}
-    steps:
-      - name: Checkout develop_vn
-        uses: actions/checkout@v4
-        with:
-          ref: develop_vn
-
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
-
-      - id: select
-        name: Filter bread-compact-wifi-lcd
-        run: |
-          ALL=$(python scripts/release.py --list-boards --json)
-          FILTERED=$(echo "$ALL" | jq -c 'map(select(.board == "bread-compact-wifi-lcd"))')
-          echo "variants=$FILTERED" >> $GITHUB_OUTPUT
-
   build:
-    name: Build ${{ matrix.name }}
-    needs: prepare
-    if: ${{ needs.prepare.outputs.variants != '[]' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.prepare.outputs.variants) }}
+    name: Build bread-compact-wifi-lcd (VN + GPIO17)
     runs-on: ubuntu-latest
     container:
       image: espressif/idf:release-v5.5
@@ -45,15 +18,20 @@ jobs:
         with:
           ref: develop_vn
 
-      - name: Build current variant
+      - name: Build and merge firmware
         shell: bash
         run: |
           source $IDF_PATH/export.sh
-          python scripts/release.py ${{ matrix.board }} --name ${{ matrix.name }}
+          cat > sdkconfig.board << 'EOF'
+          CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI_LCD=y
+          CONFIG_LCD_ST7789_240X320=y
+          EOF
+          idf.py -D IDF_TARGET=esp32s3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.board" build
+          idf.py merge-bin
 
-      - name: Upload artifacts
+      - name: Upload merged-binary.bin
         uses: actions/upload-artifact@v4
         with:
-          name: xiaozhi_vn_${{ matrix.name }}
+          name: xiaozhi_vn_bread-compact-wifi-lcd_gpio17
           path: build/merged-binary.bin
           if-no-files-found: error
