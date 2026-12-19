@@ -55,7 +55,7 @@
 
 #define BUILTIN_LED_GPIO        GPIO_NUM_48
 #define BOOT_BUTTON_GPIO        GPIO_NUM_0
-#define TOUCH_BUTTON_GPIO       GPIO_NUM_NC
+#define TOUCH_BUTTON_GPIO       GPIO_NUM_17
 #define VOLUME_UP_BUTTON_GPIO   GPIO_NUM_NC
 #define VOLUME_DOWN_BUTTON_GPIO GPIO_NUM_NC
 
@@ -85,7 +85,7 @@
 #else
 #define TOUCH_SPI_HOST        SPI2_HOST
 #define TOUCH_MOSI_PIN        GPIO_NUM_46
-#define TOUCH_MISO_PIN        GPIO_NUM_17
+#define TOUCH_MISO_PIN        GPIO_NUM_NC
 #define TOUCH_CLK_PIN         GPIO_NUM_2
 #define TOUCH_CS_PIN          GPIO_NUM_3
 #define TOUCH_INT_PIN         GPIO_NUM_8
