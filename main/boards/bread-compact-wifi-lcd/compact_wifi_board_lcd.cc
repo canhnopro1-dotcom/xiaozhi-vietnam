@@ -80,6 +80,7 @@ class CompactWifiBoardLCD : public WifiBoard {
 private:
  
     Button boot_button_;
+    Button touch_button_;
     LcdDisplay* display_;
 #ifdef CONFIG_TOUCH_PANEL_ENABLE
     LcdTouch *touch_;
@@ -391,6 +392,9 @@ private:
 #endif
 
     void InitializeButtons() {
+                touch_button_.OnClick([this]() {
+            Application::GetInstance().ToggleChatState();
+        });
         boot_button_.OnMultipleClick([this]() {
             ResetWifiConfiguration();
         }, 5);
@@ -411,7 +415,8 @@ private:
 
 public:
     CompactWifiBoardLCD() :
-        boot_button_(BOOT_BUTTON_GPIO) {
+        boot_button_(BOOT_BUTTON_GPIO),
+        touch_button_(TOUCH_BUTTON_GPIO, true) {
         InitializeSpi();
         InitializeLcdDisplay();
 #ifdef CONFIG_TOUCH_PANEL_ENABLE
